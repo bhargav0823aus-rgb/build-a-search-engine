@@ -30,7 +30,7 @@ The search engine: the index and three ways to rank.
 | [`.count_overlap()`](../src/seeker/index.py#L55) | Ranks by how many query words a document contains | The baseline that the others have to beat | any code that has one |
 | [`.idf()`](../src/seeker/index.py#L62) | Works out how rare a word is | Rare words say more about a document than common ones | `.tfidf()` |
 | [`.tfidf()`](../src/seeker/index.py#L66) | Ranks by TF-IDF, comparing the query and each document as directions | The classic method, before BM25 | any code that has one |
-| [`.bm25()`](../src/seeker/index.py#L81) | Ranks by BM25 | Handles repeated words and long documents better than TF-IDF | any code that has one |
+| [`.bm25()`](../src/seeker/index.py#L81) | Scores each document by how rare the words are and how often it uses them | Better than TF-IDF, because repeats count less and less, and long documents are marked down | any code that has one |
 | [`._top()`](../src/seeker/index.py#L96) | Sorts documents by score | Shared by all three rankings | `.count_overlap()`, `.tfidf()`, `.bm25()` |
 
 ## stemmer.py
