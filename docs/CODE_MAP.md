@@ -1,0 +1,91 @@
+# Code map: Build a Search Engine
+
+Every file, class, method and function in this project: what it does, and why it is there.
+
+![Code map](code-map.png)
+
+Each box is a file. Orange boxes are the ones you run. An arrow from A to B means that A uses something from B.
+
+## Files
+
+| File | What it is for | Uses |
+|---|---|---|
+| [index.py](../src/seeker/index.py) | The search engine: the index and three ways to rank. | [stemmer.py](#stemmerpy) |
+| [stemmer.py](../src/seeker/stemmer.py) | The Porter stemmer: cuts word endings in five steps of rules. | nothing else here |
+| [evaluate.py](../src/seeker/evaluate.py) | Scores the rankings on real scientific claims. | [index.py](#indexpy) |
+| [plots.py](../src/seeker/plots.py) | Draws the results chart. | nothing else here |
+| [download.py](../download.py) | Fetches the public data this project uses. | nothing else here |
+
+## index.py
+
+The search engine: the index and three ways to rank.
+
+| Name | What it does | Why it is there | Used by |
+|---|---|---|---|
+| [`analyse()`](../src/seeker/index.py#L18) | Turns text into lower-case stems without very common words | Documents and queries must be cleaned in the same way to match | `Index.__init__`, `Index.bm25`, `Index.containing_all`, `Index.count_overlap` |
+| [`class Index`](../src/seeker/index.py#L23) | Holds, for each word, the documents and positions where it appears | Searching looks at these lists and never reads the documents again | `main` in evaluate.py |
+| [`.__init__()`](../src/seeker/index.py#L24) | Reads every document once and fills in the lists | All the slow work is done here, only once |  |
+| [`.containing_all()`](../src/seeker/index.py#L39) | Finds documents that contain every query word | The simplest kind of search |  |
+| [`.phrase()`](../src/seeker/index.py#L43) | Finds documents with the words next to each other, in order | This is why the index stores positions, not only counts |  |
+| [`.count_overlap()`](../src/seeker/index.py#L55) | Ranks by how many query words a document contains | The baseline that the others have to beat |  |
+| [`.idf()`](../src/seeker/index.py#L62) | Works out how rare a word is | Rare words say more about a document than common ones |  |
+| [`.tfidf()`](../src/seeker/index.py#L66) | Ranks by TF-IDF, comparing the query and each document as directions | The classic method, before BM25 |  |
+| [`.bm25()`](../src/seeker/index.py#L81) | Ranks by BM25 | Handles repeated words and long documents better than TF-IDF |  |
+| [`._top()`](../src/seeker/index.py#L96) | Sorts documents by score | Shared by all three rankings |  |
+
+## stemmer.py
+
+The Porter stemmer: cuts word endings in five steps of rules.
+
+| Name | What it does | Why it is there | Used by |
+|---|---|---|---|
+| [`is_consonant()`](../src/seeker/stemmer.py#L8) | Says whether one letter acts as a consonant | The rules depend on it, and y can be either (yes, sky) | `ends_cvc`, `ends_double`, `has_vowel`, `measure` |
+| [`measure()`](../src/seeker/stemmer.py#L14) | Counts how often vowels are followed by consonants | Tells the rules whether enough word is left to cut safely | `_replace`, `stem_steps` |
+| [`has_vowel()`](../src/seeker/stemmer.py#L19) | Checks that a stem contains a vowel | Stops sing from being cut to s | `stem_steps` |
+| [`ends_double()`](../src/seeker/stemmer.py#L23) | Checks for a doubled consonant at the end | Turns hopping into hop, not hopp | `stem_steps` |
+| [`ends_cvc()`](../src/seeker/stemmer.py#L27) | Checks for consonant, vowel, consonant at the end | Decides when to put an e back, as in filing to file | `stem_steps` |
+| [`_replace()`](../src/seeker/stemmer.py#L41) | Swaps the longest matching ending for a shorter one | Steps 2 and 3 are both long lists of such swaps | `stem_steps` |
+| [`stem_steps()`](../src/seeker/stemmer.py#L49) | Runs all the steps and keeps the word after each one | Lets you watch a word shrink | `stem` |
+| [`stem()`](../src/seeker/stemmer.py#L112) | Returns only the final stem | The function that everything else calls | `has_vowel`, `measure` |
+
+## evaluate.py
+
+Scores the rankings on real scientific claims.
+
+| Name | What it does | Why it is there | Used by |
+|---|---|---|---|
+| [`load()`](../src/seeker/evaluate.py#L17) | Reads the papers, the claims and the right answers | Everything comes from the SciFact data set | `main` |
+| [`ndcg()`](../src/seeker/evaluate.py#L32) | Scores one ranking from 0 to 1, with more credit for right answers near the top | The usual measure for search quality | `score` |
+| [`score()`](../src/seeker/evaluate.py#L38) | Averages three measures over all queries | Used for every ranking method | `main` |
+| [`main()`](../src/seeker/evaluate.py#L46) | Tunes BM25 on the training queries, then scores every method on the test queries | Produces the numbers in the README | you, from the command line |
+
+## plots.py
+
+Draws the results chart.
+
+| Name | What it does | Why it is there | Used by |
+|---|---|---|---|
+| [`main()`](../src/seeker/plots.py#L16) | Draws the comparison and a heat map of the tuning | Produces the picture in the README | you, from the command line |
+
+## download.py
+
+Fetches the public data this project uses.
+
+| Name | What it does | Why it is there | Used by |
+|---|---|---|---|
+| [`main()`](../download.py#L15) | Downloads each file once, and stops if a file is larger than expected | The data belongs to others, so it is fetched from them and not stored here | you, from the command line |
+
+## Tests
+
+Each test checks one promise that the code makes.
+
+**[test_seeker.py](../tests/test_seeker.py)**
+
+- Analyse
+- Postings hold positions
+- Boolean and phrase
+- Bm25 by hand
+- Long documents are marked down
+- Tfidf matches the definition
+- Unknown words find nothing
+- Ndcg

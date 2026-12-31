@@ -94,6 +94,12 @@ The last one is painful. It is the same gene, but the hyphen turns *BCL-2* into 
 
 This is the limit of matching words. Embeddings, which compare meaning, can help. I build those in [how-words-become-vectors](https://github.com/bhargav0823aus-rgb/how-words-become-vectors).
 
+## Code map
+
+![Every file and function](docs/code-map.png)
+
+Each box is a file. Orange boxes are the ones you run, and arrows show which file uses which. **[Read the full guide](docs/CODE_MAP.md)** for what each of the 24 functions, classes and methods does, why it is there, and what uses it.
+
 ## Run it
 
 ```bash
