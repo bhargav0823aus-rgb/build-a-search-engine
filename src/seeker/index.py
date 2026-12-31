@@ -84,14 +84,26 @@ class Index:
         k1: seeing a word ten times is not ten times better than seeing it once.
         b:  long documents contain more words by accident, so they are marked down.
         """
+        return self._top(self._add_up(analyse(query), k1, b))
+
+    def _add_up(self, words, k1, b):
         scores = Counter()
-        for w in analyse(query):
+        for w in words:
             docs = self.postings.get(w, {})
             idf = math.log(1 + (self.n - len(docs) + 0.5) / (len(docs) + 0.5))
             for n, places in docs.items():
                 tf = len(places)
                 scores[n] += idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * self.lengths[n] / self.mean_length))
-        return self._top(scores)
+        return scores
+
+    def explain(self, query, doc, k1=1.2, b=0.75):
+        """Why was this document found? The points that each word of the query gives it, most important first.
+
+        BM25 only adds up, so the points of all words together are exactly its score.
+        """
+        n = self.ids.index(doc)
+        points = {w: count * self._add_up([w], k1, b)[n] for w, count in Counter(analyse(query)).items()}
+        return sorted(points.items(), key=lambda r: (-r[1], r[0]))
 
     def _top(self, scores):
         return [(self.ids[n], s) for n, s in sorted(scores.items(), key=lambda r: (-r[1], r[0]))]

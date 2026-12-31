@@ -13,6 +13,7 @@ import pandas as pd
 from .index import Index
 
 DATA = Path(os.environ.get("DATA_DIR", "data"))
+EXAMPLE = "922"  # a claim that is easy to follow without knowing biology. It is used to show how a score is made up
 
 
 def load():
@@ -71,6 +72,9 @@ def main():
               "ms_per_query": round(speed, 2), "test": {n: score(f, texts, test) for n, f in methods.items()},
               "bm25_minus_tfidf": gap(each(index.bm25), each(index.tfidf)),
               "tuning_on_train": {f"k1={k}, b={v}": s for (k, v), s in grid.items()}}
+    best_two = [d for d, _ in index.bm25(texts[EXAMPLE])[:2]]
+    report["why"] = {"claim": texts[EXAMPLE], "papers": [{"title": docs[d].split(". ")[0], "is_right": d in test[EXAMPLE],
+                                                          "points": index.explain(texts[EXAMPLE], d)} for d in best_two]}
     Path("results").mkdir(exist_ok=True)
     Path("results/metrics.json").write_text(json.dumps(report, indent=2))
     print(json.dumps({k: v for k, v in report.items() if k != "tuning_on_train"}, indent=2))

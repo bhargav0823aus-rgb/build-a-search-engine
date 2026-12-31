@@ -2,8 +2,8 @@
   "documents": 5183,
   "test_queries": 300,
   "distinct_words": 26145,
-  "build_seconds": 1.6,
-  "ms_per_query": 4.94,
+  "build_seconds": 1.5,
+  "ms_per_query": 5.7,
   "test": {
     "count shared words": {
       "ndcg@10": 0.5371,
@@ -52,5 +52,78 @@
     "k1=2.0, b=0.5": 0.6896,
     "k1=2.0, b=0.75": 0.6898,
     "k1=2.0, b=0.9": 0.6888
+  },
+  "why": {
+    "claim": "Patients in stable partnerships have a faster progression from HIV to AIDS.",
+    "papers": [
+      {
+        "title": "Stable partnership and progression to AIDS or death in HIV infected patients receiving highly active antiretroviral therapy: Swiss HIV cohort study",
+        "is_right": true,
+        "points": [
+          [
+            "partnership",
+            11.308046828307637
+          ],
+          [
+            "aid",
+            6.89067888647821
+          ],
+          [
+            "hiv",
+            6.49166982502594
+          ],
+          [
+            "stabl",
+            6.327168034431035
+          ],
+          [
+            "progress",
+            3.8650459613595056
+          ],
+          [
+            "patient",
+            2.395085344615964
+          ],
+          [
+            "faster",
+            0
+          ]
+        ]
+      },
+      {
+        "title": "Late presentation of HIV-infected individuals",
+        "is_right": false,
+        "points": [
+          [
+            "hiv",
+            6.6355731597036245
+          ],
+          [
+            "faster",
+            5.247012964329297
+          ],
+          [
+            "aid",
+            4.4078967097715385
+          ],
+          [
+            "patient",
+            1.5321115646343104
+          ],
+          [
+            "partnership",
+            0
+          ],
+          [
+            "progress",
+            0
+          ],
+          [
+            "stabl",
+            0
+          ]
+        ]
+      }
+    ]
   }
 }

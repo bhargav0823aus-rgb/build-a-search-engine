@@ -104,6 +104,23 @@ scores[n] += idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * self.lengths[n] / sel
 
 **Phrase search** uses the positions. For *"dogs chase cats"* it goes through every place where *dog* stands (1, 2 and 5 in document 2) and checks whether the next words follow directly. From position 2 it finds *chase* at 3 and *cat* at 4, so the phrase is there.
 
+### Why was this document found?
+
+A score alone does not tell you much. But BM25 only adds up, so it can be taken apart again, word by word:
+
+```python
+index.explain("Patients in stable partnerships have a faster progression from HIV to AIDS.", paper)
+# [('partnership', 11.3), ('aid', 6.9), ('hiv', 6.5), ('stabl', 6.3), ('progress', 3.9), ('patient', 2.4), ('faster', 0)]
+```
+
+This is a real claim from the test data. Here are the paper that came first, which is the right one, and the paper that came second:
+
+![Why the right paper won](results/why.png)
+
+Both papers are about HIV and AIDS, and both get points for that. *Partnership* decides it. Only 9 of the 5,183 papers contain this word, so it is worth more than any other. *Patient* is in 1,134 of them and counts for little. *Faster* is missing in the right paper, but nothing is taken away for that. It only misses the points it could have had.
+
+The picture also shows a weakness. *AIDS* has turned into *aid*, because the ending is cut off. A paper about hearing aids would get points for it too.
+
 ## Results
 
 Tested on [SciFact](https://huggingface.co/datasets/BeIR/scifact): 300 scientific claims, where experts have marked which of 5,183 papers support or reject each one.
@@ -123,7 +140,7 @@ Tested on [SciFact](https://huggingface.co/datasets/BeIR/scifact): 300 scientifi
 - **BM25 really is better than TF-IDF here.** The gap is 0.04, with a 95% interval of 0.018 to 0.060.
 - **Tuning did not help.** The best settings on the training queries were slightly worse on the test queries. The heat map shows why: every setting scores between 0.686 and 0.697, so there was very little to gain.
 
-It indexes all 5,183 papers in under 2 seconds, and answers a query in about 5 milliseconds.
+It indexes all 5,183 papers in under 2 seconds, and answers a query in about 6 milliseconds.
 
 ### How the score works
 
@@ -155,7 +172,7 @@ This is the limit of matching words. Embeddings, which compare meaning, can help
 
 ![Every file and function](docs/code-map.png)
 
-**[Read the full guide](docs/CODE_MAP.md)** to see why each of these 25 functions, classes and methods is there, and what uses it. Every name in the guide links to its code.
+**[Read the full guide](docs/CODE_MAP.md)** to see why each of these 28 functions, classes and methods is there, and what uses it. Every name in the guide links to its code.
 
 ## Run it
 
@@ -173,6 +190,7 @@ from seeker.index import Index
 index = Index({"a": "The cat sat on the mat.", "b": "Dogs chase cats."})
 index.bm25("cats")              # ranked list of (document, score)
 index.phrase("dogs chase cats") # {'b'}
+index.explain("cats", "a")      # the points of each word in document a
 ```
 
 ## Questions you might ask

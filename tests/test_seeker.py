@@ -36,6 +36,13 @@ def test_bm25_by_hand(index):
     assert dict(index.bm25("dogs"))["b"] == pytest.approx(want)
 
 
+def test_explanation_adds_up_to_the_score(index):
+    query = "cats and dogs and more dogs near a unicorn"
+    parts, total = index.explain(query, "b"), dict(index.bm25(query))["b"]
+    assert sum(points for _, points in parts) == pytest.approx(total)
+    assert parts[0][0] == "dog" and dict(parts)["unicorn"] == 0  # the most important word comes first
+
+
 def test_long_documents_are_marked_down(index):
     order = [d for d, _ in index.bm25("cat sat")]
     assert order[0] == "a" and order.index("a") < order.index("d")

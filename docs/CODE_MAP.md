@@ -12,7 +12,7 @@ Every file, class, method and function in this project: what it does, and why it
 | [index.py](../src/seeker/index.py) | The search engine: the index and three ways to rank. | [stemmer.py](#stemmerpy) |
 | [stemmer.py](../src/seeker/stemmer.py) | The Porter stemmer: cuts word endings in five steps of rules. | nothing else here |
 | [evaluate.py](../src/seeker/evaluate.py) | Scores the rankings on real scientific claims. | [index.py](#indexpy) |
-| [plots.py](../src/seeker/plots.py) | Draws the results chart. | nothing else here |
+| [plots.py](../src/seeker/plots.py) | Draws the pictures. | nothing else here |
 | [download.py](../download.py) | Fetches the public data this project uses. | nothing else here |
 
 ## index.py
@@ -27,7 +27,7 @@ The three ranking methods all follow the same plan. They go through the words of
 
 | Name | What it does | Why it is there | Used by |
 |---|---|---|---|
-| [`analyse()`](../src/seeker/index.py#L18) | Turns text into lower-case stems without very common words<br>*Takes* `text` | Documents and queries must be cleaned in the same way to match | `Index.__init__`, `Index.bm25`, `Index.containing_all`, `Index.count_overlap` and 2 more |
+| [`analyse()`](../src/seeker/index.py#L18) | Turns text into lower-case stems without very common words<br>*Takes* `text` | Documents and queries must be cleaned in the same way to match | `Index.__init__`, `Index.bm25`, `Index.containing_all`, `Index.count_overlap` and 3 more |
 | [`class Index`](../src/seeker/index.py#L23) | Holds, for each word, the documents and positions where it appears | Searching looks at these lists and never reads the documents again | `main` in evaluate.py |
 | [`.__init__()`](../src/seeker/index.py#L24) | Reads every document once and fills in the lists<br>*Takes* `docs` | All the slow work is done here, only once | runs when you create one |
 | [`.containing_all()`](../src/seeker/index.py#L39) | Finds documents that contain every query word<br>*Takes* `query` | The simplest kind of search | the tests, or you |
@@ -36,7 +36,9 @@ The three ranking methods all follow the same plan. They go through the words of
 | [`.idf()`](../src/seeker/index.py#L62) | Works out how rare a word is<br>*Takes* `w` | Rare words say more about a document than common ones | `.tfidf()` |
 | [`.tfidf()`](../src/seeker/index.py#L66) | Ranks by TF-IDF, comparing the query and each document as directions<br>*Takes* `query` | The classic method, before BM25 | `main` in evaluate.py |
 | [`.bm25()`](../src/seeker/index.py#L81) | Scores each document by how rare the words are and how often it uses them<br>*Takes* `query`, `k1=1.2`, `b=0.75` | Better than TF-IDF, because repeats count less and less, and long documents are marked down | `main` in evaluate.py |
-| [`._top()`](../src/seeker/index.py#L96) | Sorts documents by score<br>*Takes* `scores` | Shared by all three rankings | `.count_overlap()`, `.tfidf()`, `.bm25()` |
+| [`._add_up()`](../src/seeker/index.py#L89) | Adds up the points of the query words for every document<br>*Takes* `words`, `k1`, `b` | Shared by the ranking and the explanation, so the two can never disagree | `.bm25()`, `.explain()` |
+| [`.explain()`](../src/seeker/index.py#L99) | Lists how many points each query word gives to one document<br>*Takes* `query`, `doc`, `k1=1.2`, `b=0.75` | A single score does not say why a document was found. This does | `main` in evaluate.py |
+| [`._top()`](../src/seeker/index.py#L108) | Sorts documents by score<br>*Takes* `scores` | Shared by all three rankings | `.count_overlap()`, `.tfidf()`, `.bm25()` |
 
 ## stemmer.py
 
@@ -65,21 +67,22 @@ SciFact comes with two sets of claims. The settings `k1` and `b` are chosen on t
 
 | Name | What it does | Why it is there | Used by |
 |---|---|---|---|
-| [`load()`](../src/seeker/evaluate.py#L18) | Reads the papers, the claims and the right answers | Everything comes from the SciFact data set | `main` |
-| [`ndcg()`](../src/seeker/evaluate.py#L33) | Scores one ranking from 0 to 1, with more credit for right answers near the top<br>*Takes* `ranked`, `right`, `k=10` | The usual measure for search quality | `main`, `score` |
-| [`score()`](../src/seeker/evaluate.py#L39) | Averages three measures over all queries<br>*Takes* `search`, `texts`, `answers` | Used for every ranking method | `main` |
-| [`gap()`](../src/seeker/evaluate.py#L47) | Compares two methods on the same searches, with a 95% interval<br>*Takes* `a`, `b`, `rounds=10000` | A small lead could be luck. This shows how much it would change with other searches | `main` |
-| [`main()`](../src/seeker/evaluate.py#L54) | Tunes BM25 on the training queries, then scores every method on the test queries | Produces the numbers in the README | you, from the command line |
+| [`load()`](../src/seeker/evaluate.py#L19) | Reads the papers, the claims and the right answers | Everything comes from the SciFact data set | `main` |
+| [`ndcg()`](../src/seeker/evaluate.py#L34) | Scores one ranking from 0 to 1, with more credit for right answers near the top<br>*Takes* `ranked`, `right`, `k=10` | The usual measure for search quality | `main`, `score` |
+| [`score()`](../src/seeker/evaluate.py#L40) | Averages three measures over all queries<br>*Takes* `search`, `texts`, `answers` | Used for every ranking method | `main` |
+| [`gap()`](../src/seeker/evaluate.py#L48) | Compares two methods on the same searches, with a 95% interval<br>*Takes* `a`, `b`, `rounds=10000` | A small lead could be luck. This shows how much it would change with other searches | `main` |
+| [`main()`](../src/seeker/evaluate.py#L55) | Tunes BM25 on the training queries, then scores every method on the test queries | Produces the numbers in the README | you, from the command line |
 
 ## plots.py
 
-Draws the results chart.
+Draws the pictures.
 
 The heat map is the part to look at. If one corner were much darker than the rest, tuning would matter. It is almost one colour, so it does not.
 
 | Name | What it does | Why it is there | Used by |
 |---|---|---|---|
-| [`main()`](../src/seeker/plots.py#L16) | Draws the comparison and a heat map of the tuning | Produces the picture in the README | you, from the command line |
+| [`why()`](../src/seeker/plots.py#L16) | Draws the points of the best two papers, word by word<br>*Takes* `example`, `path` | Shows how one rare word decides the order | `main` |
+| [`main()`](../src/seeker/plots.py#L31) | Draws the comparison and a heat map of the tuning | Produces the pictures in the README | you, from the command line |
 
 ## download.py
 
@@ -101,6 +104,7 @@ Each test checks one promise that the code makes.
 - Postings hold positions
 - Boolean and phrase
 - Bm25 by hand
+- Explanation adds up to the score
 - Long documents are marked down
 - Tfidf matches the definition
 - Unknown words find nothing
