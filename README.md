@@ -1,9 +1,5 @@
 # Build a Search Engine
 
-<!-- series -->
-*Project 3 of 20 in my NLP from scratch series. Previous: [Three Ways to Split Words](https://github.com/bhargav0823aus-rgb/three-ways-to-split-words) · next: [Fix My Spelling](https://github.com/bhargav0823aus-rgb/fix-my-spelling)*
-<!-- /series -->
-
 A search engine cannot read every document each time you type something. It reads them once and writes an index, like the one at the back of a book: for each word, a list of the places it appears. When you search, it only looks at the lists for your words.
 
 This project builds that index from scratch. Then it ranks the results three ways, ending with BM25, a formula from the 1990s that many search systems still use as their default.
@@ -132,44 +128,3 @@ index.phrase("dogs chase cats") # {'b'}
 - Robertson and Zaragoza, *The Probabilistic Relevance Framework: BM25 and Beyond* (2009)
 - Wadden et al., *Fact or Fiction: Verifying Scientific Claims* (2020), and Thakur et al., *BEIR* (2021)
 - M. F. Porter's stemming algorithm, which I build step by step in [cleaning-messy-text](https://github.com/bhargav0823aus-rgb/cleaning-messy-text)
-
-<!-- series -->
-## The whole series
-
-<details>
-<summary>All 20 projects</summary>
-
-**Text basics**
-
-1. [Cleaning Messy Text](https://github.com/bhargav0823aus-rgb/cleaning-messy-text): tokeniser, sentence splitter, stemmer
-2. [Three Ways to Split Words](https://github.com/bhargav0823aus-rgb/three-ways-to-split-words): BPE, WordPiece, Unigram
-3. **Build a Search Engine**: inverted index, TF-IDF, BM25 (you are here)
-4. [Fix My Spelling](https://github.com/bhargav0823aus-rgb/fix-my-spelling): edit distance, noisy channel
-5. [Predict the Next Word](https://github.com/bhargav0823aus-rgb/predict-the-next-word): n-grams, Kneser-Ney
-
-**Classic machine learning**
-
-6. [Is This Spam?](https://github.com/bhargav0823aus-rgb/is-this-spam): Naive Bayes
-7. [Good Review, Bad Review](https://github.com/bhargav0823aus-rgb/good-review-bad-review): logistic regression
-8. [Name That Word Type](https://github.com/bhargav0823aus-rgb/name-that-word-type): hidden Markov model, Viterbi
-9. [Find the Names](https://github.com/bhargav0823aus-rgb/find-the-names): conditional random field
-10. [How Sentences Fit Together](https://github.com/bhargav0823aus-rgb/how-sentences-fit-together): dependency parser
-11. [What Is This About?](https://github.com/bhargav0823aus-rgb/what-is-this-about): LDA topic model
-12. [The Short Version](https://github.com/bhargav0823aus-rgb/the-short-version): TextRank, ROUGE
-
-**Neural networks**
-
-13. [Tiny Autograd](https://github.com/bhargav0823aus-rgb/tiny-autograd): automatic differentiation
-14. [Networks With Memory](https://github.com/bhargav0823aus-rgb/networks-with-memory): RNN, GRU, LSTM
-15. [Reading With Filters](https://github.com/bhargav0823aus-rgb/reading-with-filters): convolutional network
-16. [Translate With Attention](https://github.com/bhargav0823aus-rgb/translate-with-attention): seq2seq with attention, BLEU
-
-**Modern language models**
-
-17. [BERT in Miniature](https://github.com/bhargav0823aus-rgb/bert-in-miniature): masked language model
-18. [Fine-Tune With Less](https://github.com/bhargav0823aus-rgb/fine-tune-with-less): LoRA
-19. [Choosing the Next Word](https://github.com/bhargav0823aus-rgb/choosing-the-next-word): beam search, top-p, speculative decoding
-20. [Teach by Preference](https://github.com/bhargav0823aus-rgb/teach-by-preference): DPO
-
-</details>
-<!-- /series -->
