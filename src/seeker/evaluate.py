@@ -7,6 +7,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from .index import Index
@@ -43,6 +44,13 @@ def score(search, texts, answers):
     return {k: round(sum(col) / len(rows), 4) for k, col in zip(("ndcg@10", "first_result_right", "recall@10"), zip(*rows))}
 
 
+def gap(a, b, rounds=10_000):
+    """Average difference between two methods on the same searches, with a 95% interval: how much would it change with other searches?"""
+    d, rng = np.array(a) - np.array(b), np.random.default_rng(0)
+    means = d[rng.integers(0, len(d), (rounds, len(d)))].mean(1)
+    return [round(float(v), 4) for v in (d.mean(), *np.percentile(means, (2.5, 97.5)))]
+
+
 def main():
     docs, texts, answers = load()
     t = time.time()
@@ -58,8 +66,10 @@ def main():
     for q in test:
         index.bm25(texts[q])
     speed = (time.time() - t) / len(test) * 1000
+    each = lambda f: [ndcg([d for d, _ in f(texts[q])[:100]], right) for q, right in test.items()]
     report = {"documents": len(docs), "test_queries": len(test), "distinct_words": len(index.postings), "build_seconds": round(build, 1),
               "ms_per_query": round(speed, 2), "test": {n: score(f, texts, test) for n, f in methods.items()},
+              "bm25_minus_tfidf": gap(each(index.bm25), each(index.tfidf)),
               "tuning_on_train": {f"k1={k}, b={v}": s for (k, v), s in grid.items()}}
     Path("results").mkdir(exist_ok=True)
     Path("results/metrics.json").write_text(json.dumps(report, indent=2))

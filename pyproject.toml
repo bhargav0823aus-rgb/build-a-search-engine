@@ -3,7 +3,7 @@ name = "build-a-search-engine"
 version = "0.1.0"
 description = "A search engine from scratch: inverted index, TF-IDF and BM25"
 requires-python = ">=3.10"
-dependencies = ["pandas", "pyarrow", "matplotlib"]
+dependencies = ["numpy", "pandas", "pyarrow", "matplotlib"]
 
 [project.optional-dependencies]
 dev = ["pytest"]

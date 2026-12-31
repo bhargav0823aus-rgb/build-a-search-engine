@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from seeker.evaluate import ndcg
+from seeker.evaluate import gap, ndcg
 from seeker.index import Index, analyse
 
 DOCS = {"a": "The cat sat on the mat.", "b": "Cats and dogs. Dogs chase cats, and dogs bark.", "c": "Interest rates rose again.",
@@ -53,6 +53,12 @@ def test_tfidf_matches_the_definition(index):
 @pytest.mark.parametrize("method", ["count_overlap", "tfidf", "bm25"])
 def test_unknown_words_find_nothing(index, method):
     assert getattr(index, method)("zebra") == []
+
+
+def test_gap():
+    assert gap([0.5, 0.7, 0.9], [0.4, 0.6, 0.8]) == [0.1, 0.1, 0.1]  # always 0.1 better, so there is no doubt
+    middle, low, high = gap([1, 0] * 50, [0, 1] * 50)
+    assert middle == 0 and low < 0 < high
 
 
 def test_ndcg():
