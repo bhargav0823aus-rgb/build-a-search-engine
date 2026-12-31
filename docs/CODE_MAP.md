@@ -22,16 +22,16 @@ The search engine: the index and three ways to rank.
 
 | Name | What it does | Why it is there | Used by |
 |---|---|---|---|
-| [`analyse()`](../src/seeker/index.py#L18) | Turns text into lower-case stems without very common words | Documents and queries must be cleaned in the same way to match | `Index.__init__`, `Index.bm25`, `Index.containing_all`, `Index.count_overlap` |
+| [`analyse()`](../src/seeker/index.py#L18) | Turns text into lower-case stems without very common words | Documents and queries must be cleaned in the same way to match | `Index.__init__`, `Index.bm25`, `Index.containing_all`, `Index.count_overlap` and 2 more |
 | [`class Index`](../src/seeker/index.py#L23) | Holds, for each word, the documents and positions where it appears | Searching looks at these lists and never reads the documents again | `main` in evaluate.py |
-| [`.__init__()`](../src/seeker/index.py#L24) | Reads every document once and fills in the lists | All the slow work is done here, only once |  |
-| [`.containing_all()`](../src/seeker/index.py#L39) | Finds documents that contain every query word | The simplest kind of search |  |
-| [`.phrase()`](../src/seeker/index.py#L43) | Finds documents with the words next to each other, in order | This is why the index stores positions, not only counts |  |
-| [`.count_overlap()`](../src/seeker/index.py#L55) | Ranks by how many query words a document contains | The baseline that the others have to beat |  |
-| [`.idf()`](../src/seeker/index.py#L62) | Works out how rare a word is | Rare words say more about a document than common ones |  |
-| [`.tfidf()`](../src/seeker/index.py#L66) | Ranks by TF-IDF, comparing the query and each document as directions | The classic method, before BM25 |  |
-| [`.bm25()`](../src/seeker/index.py#L81) | Ranks by BM25 | Handles repeated words and long documents better than TF-IDF |  |
-| [`._top()`](../src/seeker/index.py#L96) | Sorts documents by score | Shared by all three rankings |  |
+| [`.__init__()`](../src/seeker/index.py#L24) | Reads every document once and fills in the lists | All the slow work is done here, only once | runs when you create one |
+| [`.containing_all()`](../src/seeker/index.py#L39) | Finds documents that contain every query word | The simplest kind of search | any code that has one |
+| [`.phrase()`](../src/seeker/index.py#L43) | Finds documents with the words next to each other, in order | This is why the index stores positions, not only counts | any code that has one |
+| [`.count_overlap()`](../src/seeker/index.py#L55) | Ranks by how many query words a document contains | The baseline that the others have to beat | any code that has one |
+| [`.idf()`](../src/seeker/index.py#L62) | Works out how rare a word is | Rare words say more about a document than common ones | `.tfidf()` |
+| [`.tfidf()`](../src/seeker/index.py#L66) | Ranks by TF-IDF, comparing the query and each document as directions | The classic method, before BM25 | any code that has one |
+| [`.bm25()`](../src/seeker/index.py#L81) | Ranks by BM25 | Handles repeated words and long documents better than TF-IDF | any code that has one |
+| [`._top()`](../src/seeker/index.py#L96) | Sorts documents by score | Shared by all three rankings | `.count_overlap()`, `.tfidf()`, `.bm25()` |
 
 ## stemmer.py
 
