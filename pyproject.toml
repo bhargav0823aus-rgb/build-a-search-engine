@@ -1,5 +1,5 @@
 [project]
-name = "build-a-search-engine"
+name = "search-engine-using-bm25"
 version = "0.2.0"
 description = "A search engine from scratch: inverted index, TF-IDF and BM25, with an explanation for every result"
 requires-python = ">=3.10"

@@ -1,4 +1,4 @@
-# Code map: Build a Search Engine
+# Code map: Search Engine Using BM25
 
 Every file, class, method and function in this project: what it does, and why it is there.
 

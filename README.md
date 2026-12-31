@@ -1,4 +1,4 @@
-# Build a Search Engine
+# Search Engine Using BM25
 
 A search engine cannot read every document each time you type something. It reads them once and writes an index, like the one at the back of a book: for each word, a list of the places it appears. When you search, it only looks at the lists for your words.
 
@@ -166,7 +166,7 @@ For 28 of the 300 claims, the right paper is not even in the top 50. In 21 of th
 
 The last one is painful. It is the same gene, but the hyphen turns *BCL-2* into two words.
 
-This is the limit of matching words. Embeddings, which compare meaning, can help. I build those in [how-words-become-vectors](https://github.com/bhargav0823aus-rgb/how-words-become-vectors).
+This is the limit of matching words. Embeddings, which compare meaning, can help. I build those in [word-embeddings-from-scratch](https://github.com/bhargav0823aus-rgb/word-embeddings-from-scratch).
 
 ## Code map
 
@@ -212,4 +212,4 @@ index.explain("cats", "a")      # the points of each word in document a
 
 - Robertson and Zaragoza, *The Probabilistic Relevance Framework: BM25 and Beyond* (2009)
 - Wadden et al., *Fact or Fiction: Verifying Scientific Claims* (2020), and Thakur et al., *BEIR* (2021)
-- M. F. Porter's stemming algorithm, which I build step by step in [cleaning-messy-text](https://github.com/bhargav0823aus-rgb/cleaning-messy-text)
+- M. F. Porter's stemming algorithm, which I build step by step in [text-preprocessing-using-regex-and-stemming](https://github.com/bhargav0823aus-rgb/text-preprocessing-using-regex-and-stemming)
